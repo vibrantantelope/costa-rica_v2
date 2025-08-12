@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Costa Rica Trip — Schedule (Options D, E, F)</title>
+  <style>
+    :root{
+      --bg:#f7faf9;        /* light tropical mist */
+      --card:#ffffff;
+      --ink:#1f2937;       /* slate-800 */
+      --muted:#6b7280;     /* slate-500 */
+      --brand:#059669;     /* emerald-600 */
+      --brand-2:#10b981;   /* emerald-500 */
+      --accent:#14b8a6;    /* teal-500 */
+      --ring:rgba(16,185,129,.25);
+      --shadow:0 8px 24px rgba(2, 44, 34, .08);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color:var(--ink); background:var(--bg);
+      background-image: radial-gradient(1200px 600px at 10% 0%, rgba(255,255,255,0.35), rgba(255,255,255,0)),
+                        radial-gradient(900px 500px at 100% 100%, rgba(236,253,245,0.7), rgba(236,253,245,0));
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:24px 16px 56px}
+
+    header{
+      display:flex; flex-wrap:wrap; align-items:flex-end; gap:16px; justify-content:space-between; margin-bottom:18px;
+    }
+    .title{font-weight:800; line-height:1.1; margin:0; font-size:clamp(22px,3.6vw,40px);}
+    .subtitle{margin:6px 0 0; color:var(--muted)}
+
+    .controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+    .btn{
+      appearance:none; border:1px solid #d1fae5; background:#ecfdf5; color:#065f46; padding:8px 12px; border-radius:999px; font-weight:600; cursor:pointer;
+    }
+    .btn:hover{background:#d1fae5}
+
+    .tabs{background:var(--card); border-radius:16px; padding:8px; box-shadow:var(--shadow); display:inline-flex; gap:8px}
+    .tab{border:none; background:transparent; padding:10px 14px; border-radius:12px; cursor:pointer; font-weight:700; color:#065f46}
+    .tab[aria-selected="true"]{background:var(--brand); color:white}
+    .tab:focus-visible{outline:3px solid var(--ring)}
+
+    .options{margin-top:14px}
+
+    .grid{display:grid; gap:14px}
+    @media (min-width: 760px){ .grid{grid-template-columns: repeat(2, minmax(0,1fr));} }
+    @media (min-width: 1040px){ .grid{grid-template-columns: repeat(3, minmax(0,1fr));} }
+
+    .day{
+      background:var(--card); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; border:1px solid rgba(16,185,129,.12)
+    }
+    .day__hd{display:flex; align-items:center; gap:10px; padding:12px 14px; background:linear-gradient(90deg, rgba(5,150,105,.1), rgba(20,184,166,.08)); border-bottom:1px solid rgba(16,185,129,.16)}
+    .date{font-weight:800}
+    .badge{margin-left:auto; font-size:12px; padding:4px 8px; border-radius:999px; background:#ecfdf5; color:#065f46; border:1px solid #d1fae5}
+
+    .list{list-style:none; margin:0; padding:10px 14px 14px; display:flex; flex-direction:column; gap:8px}
+    .item{display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid #e5e7eb; border-radius:12px; background:#fff}
+    .dot{flex:0 0 10px; height:10px; margin-top:6px; border-radius:50%; background:var(--brand)}
+    .name{font-weight:600}
+    .sub{font-size:12px; color:var(--muted)}
+
+    footer{margin-top:28px; color:var(--muted); font-size:14px}
+
+    /* compact toggle */
+    .compact .item{padding:6px 10px}
+    .compact .name{font-weight:600}
+
+    /* print */
+    @media print{
+      body{background:white}
+      .tabs, .controls{display:none}
+      .wrap{padding:0}
+      .grid{grid-template-columns:repeat(2,1fr)}
+      .day{break-inside:avoid}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1 class="title">Costa Rica Trip — Schedule</h1>
+        <p class="subtitle">Aug 30 → Sep 6 • Three easy-to-scan options (D, E, F)</p>
+      </div>
+      <div class="controls">
+        <div class="tabs" role="tablist" aria-label="Schedule options">
+          <button class="tab" role="tab" id="tab-d" aria-selected="true" aria-controls="panel-d">Option D</button>
+          <button class="tab" role="tab" id="tab-e" aria-selected="false" aria-controls="panel-e">Option E</button>
+          <button class="tab" role="tab" id="tab-f" aria-selected="false" aria-controls="panel-f">Option F</button>
+        </div>
+        <button class="btn" id="toggle-compact" title="Toggle compact view">Compact</button>
+        <button class="btn" id="print">Print / Save PDF</button>
+      </div>
+    </header>
+
+    <main class="options" id="options">
+      <!-- Option D -->
+      <section id="panel-d" role="tabpanel" aria-labelledby="tab-d">
+        <div class="grid" id="grid-d"></div>
+      </section>
+      <!-- Option E -->
+      <section id="panel-e" role="tabpanel" aria-labelledby="tab-e" hidden>
+        <div class="grid" id="grid-e"></div>
+      </section>
+      <!-- Option F -->
+      <section id="panel-f" role="tabpanel" aria-labelledby="tab-f" hidden>
+        <div class="grid" id="grid-f"></div>
+      </section>
+    </main>
+
+    <footer>
+      Tip: Use the tabs to switch options. “Compact” trims spacing for smaller screens. Use Print to save a PDF.
+    </footer>
+  </div>
+
+  <script>
+    // ---- Data (from your interactive file) ----
+    const D = [
+      { date: "Sat Aug 30", items: [
+        "Arrival & Settle In (check-in, beach walk, sunset)",
+        "Arrival & Settle In (optional chef dinner)",
+        "Arrival & Settle In (sunset beach, casual dinner)",
+      ]},
+      { date: "Sun Aug 31", items: [
+        "Manuel Antonio National Park (group day)",
+        "Beach Day (group)",
+      ]},
+      { date: "Mon Sep 01", items: [
+        "Beach Day (group day)",
+        "Coffee Tour",
+      ]},
+      { date: "Tue Sep 02", items: [
+        "Public Catamaran Tour (group day)",
+        "Bird Watching Tour (early)",
+        "Jungle Tubing (midday)",
+        "Manuel Antonio National Park (group)",
+      ]},
+      { date: "Wed Sep 03", items: [
+        "Coffee Tour",
+        "Public Catamaran Tour (group day)",
+        "Private Chef Dinner",
+      ]},
+      { date: "Thu Sep 04", items: [
+        "Bird Watching Tour (early morning)",
+        "Waterfall Rappelling",
+        "Damas Island Mangrove Tour",
+        "Jungle Tubing (midday)",
+      ]},
+      { date: "Fri Sep 05", items: [
+        "Night Jungle Tour (evening)",
+      ]},
+      { date: "Sat Sep 06", items: [
+        "Departure Day – pack, brunch, airport for 2pm flight",
+      ]},
+    ];
+
+    const E = [
+      { date: "Sat Aug 30", items: [
+        "Arrival & Settle In (check-in, beach walk, sunset)",
+        "Arrival & Settle In (optional chef dinner)",
+      ]},
+      { date: "Sun Aug 31", items: [
+        "Manuel Antonio National Park (group day)",
+        "Beach Day (group)",
+        "Coffee Tour",
+      ]},
+      { date: "Mon Sep 01", items: [
+        "Beach Day (group day)",
+        "Public Catamaran Tour (group)",
+        "Bird Watching Tour (early)",
+      ]},
+      { date: "Tue Sep 02", items: [
+        "Public Catamaran Tour (group day)",
+        "Jungle Tubing (midday)",
+        "Damas Island Mangrove Tour",
+        "Night Jungle Tour (evening)",
+      ]},
+      { date: "Wed Sep 03", items: [
+        "Coffee Tour",
+        "Waterfall Rappelling",
+        "Beach Day (flex)",
+        "Private Chef Dinner",
+      ]},
+      { date: "Thu Sep 04", items: [
+        "Bird Watching Tour (early morning)",
+        "Nauyaca Waterfall Tour",
+        "Surf Lessons",
+        "Night Jungle Tour (evening)",
+      ]},
+      { date: "Fri Sep 05", items: [
+        "Free Day / Open Sign-ups",
+        "Parasailing",
+        "Jet Ski Tour",
+        "Beach Day (wrap-up)",
+      ]},
+      { date: "Sat Sep 06", items: [
+        "Departure Day – pack, brunch, airport for 2pm flight",
+      ]},
+    ];
+
+    const F = [
+      { date: "Sat Aug 30", items: [
+        "Arrival & Settle In (sunset beach, casual dinner)",
+      ]},
+      { date: "Sun Aug 31", items: [
+        "Beach Day (group)",
+        "Chocolate Workshop Tour",
+        "Bird Watching Tour (early)",
+      ]},
+      { date: "Mon Sep 01", items: [
+        "Manuel Antonio National Park (group day)",
+        "Coffee Tour",
+        "Vacation Buggy Welcome Tour",
+      ]},
+      { date: "Tue Sep 02", items: [
+        "Public Catamaran Tour (group day)",
+        "Surf Lessons (afternoon)",
+        "Damas Island Mangrove Tour",
+      ]},
+      { date: "Wed Sep 03", items: [
+        "Waterfall Rappelling (morning)",
+        "Jungle Yoga & Blue Clay",
+        "Beach Day / Spa time",
+        "Night Jungle Tour (evening)",
+      ]},
+      { date: "Thu Sep 04", items: [
+        "Coffee Tour (alt option)",
+        "Bird Watching Tour (early)",
+        "Off the Beaten Path Waterfall Tour",
+        "Chocolate Tour",
+      ]},
+      { date: "Fri Sep 05", items: [
+        "Free Morning / Shopping",
+        "Parasailing",
+        "Public Catamaran Tour (sunset)",
+        "Private Chef Dinner",
+      ]},
+      { date: "Sat Sep 06", items: [
+        "Departure Day – pack, brunch, airport for 2pm flight",
+      ]},
+    ];
+
+    // ---- Render helpers ----
+    const timeOrder = ["Early","Morning","Midday","Afternoon","Day","Day (flex)","Any","Dinner","Evening"];
+    function timeGuess(name){
+      const a = name.toLowerCase();
+      if(a.includes("night")) return "Evening";
+      if(a.includes("early")) return "Early";
+      if(a.includes("morning")) return "Morning";
+      if(a.includes("coffee")) return "Morning";
+      if(a.includes("manuel antonio")) return "Day";
+      if(a.includes("catamaran")) return "Midday";
+      if(a.includes("beach")) return a.includes("flex")?"Day (flex)":"Day";
+      if(a.includes("chef")) return "Dinner";
+      if(a.includes("rappell")||a.includes("rappel")) return "Morning";
+      if(a.includes("mangrove")) return "Morning";
+      if(a.includes("chocolate")) return "Afternoon";
+      return "Any";
+    }
+
+    function renderGrid(data, targetId){
+      const grid = document.getElementById(targetId);
+      grid.innerHTML = '';
+      data.forEach(({date, items})=>{
+        // sort items by time-of-day for readability
+        const sorted = [...items].sort((a,b)=> timeOrder.indexOf(timeGuess(a)) - timeOrder.indexOf(timeGuess(b)) );
+        const day = document.createElement('section');
+        day.className = 'day';
+        day.innerHTML = `
+          <div class="day__hd">
+            <div class="date">${date}</div>
+            <span class="badge">${sorted.length} activities</span>
+          </div>
+          <ul class="list">
+            ${sorted.map(n=>`<li class="item"><span class="dot" aria-hidden="true"></span><div><div class="name">${n}</div><div class="sub">${timeGuess(n)}</div></div></li>`).join('')}
+          </ul>
+        `;
+        grid.appendChild(day);
+      })
+    }
+
+    // Initial render
+    renderGrid(D, 'grid-d');
+    renderGrid(E, 'grid-e');
+    renderGrid(F, 'grid-f');
+
+    // Tabs logic (accessible)
+    const tabs = Array.from(document.querySelectorAll('.tab'));
+    const panels = {
+      'tab-d':'panel-d',
+      'tab-e':'panel-e',
+      'tab-f':'panel-f'
+    };
+
+    tabs.forEach(t=>{
+      t.addEventListener('click', ()=>{
+        tabs.forEach(x=>x.setAttribute('aria-selected', x===t ? 'true':'false'));
+        Object.values(panels).forEach(pid=> document.getElementById(pid).hidden = true);
+        document.getElementById(panels[t.id]).hidden = false;
+        // scroll to top of options on switch
+        document.getElementById('options').scrollIntoView({behavior:'smooth', block:'start'});
+      })
+    })
+
+    // Compact toggle
+    const toggle = document.getElementById('toggle-compact');
+    toggle.addEventListener('click', ()=>{
+      document.body.classList.toggle('compact');
+    });
+
+    // Print
+    document.getElementById('print').addEventListener('click', ()=> window.print());
+  </script>
+</body>
+</html>
